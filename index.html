@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mouse Car Racing Game</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#222;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+font-family:Arial,sans-serif;
+}
+
+#game{
+position:relative;
+width:420px;
+height:700px;
+background:#666;
+overflow:hidden;
+border:5px solid #fff;
+cursor:none;
+}
+
+.line{
+position:absolute;
+left:205px;
+width:10px;
+height:80px;
+background:white;
+}
+
+#player{
+position:absolute;
+width:60px;
+height:110px;
+bottom:20px;
+left:180px;
+background:#1e90ff;
+border-radius:10px;
+}
+
+#player:before{
+content:'';
+position:absolute;
+left:10px;
+top:10px;
+width:40px;
+height:25px;
+background:#d8f4ff;
+border-radius:5px;
+}
+
+.enemy{
+position:absolute;
+width:60px;
+height:110px;
+background:red;
+border-radius:10px;
+}
+
+.enemy:before{
+content:'';
+position:absolute;
+left:10px;
+top:10px;
+width:40px;
+height:25px;
+background:#ffd5d5;
+border-radius:5px;
+}
+
+#score{
+position:absolute;
+top:10px;
+left:10px;
+color:white;
+font-size:24px;
+font-weight:bold;
+z-index:100;
+}
+
+#over{
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.85);
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+color:white;
+font-size:40px;
+z-index:200;
+}
+
+button{
+margin-top:20px;
+padding:12px 25px;
+font-size:20px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="score">Score : 0</div>
+
+<div id="over">
+Game Over
+<button onclick="location.reload()">Restart</button>
+</div>
+
+<div id="player"></div>
+
+</div>
+
+<script>
+
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+const scoreText=document.getElementById("score");
+const over=document.getElementById("over");
+
+let speed=6;
+let score=0;
+let running=true;
+
+for(let i=0;i<8;i++){
+
+let line=document.createElement("div");
+line.className="line";
+line.style.top=(i*100)+"px";
+
+game.appendChild(line);
+
+}
+
+game.addEventListener("mousemove",(e)=>{
+
+const rect=game.getBoundingClientRect();
+
+let x=e.clientX-rect.left-30;
+
+if(x<20)x=20;
+if(x>340)x=340;
+
+player.style.left=x+"px";
+
+});
+
+function createEnemy(){
+
+const enemy=document.createElement("div");
+
+enemy.className="enemy";
+
+const lanes=[40,180,320];
+
+enemy.style.left=lanes[Math.floor(Math.random()*3)]+"px";
+
+enemy.style.top="-120px";
+
+game.appendChild(enemy);
+
+}
+
+setInterval(()=>{
+
+if(running){
+
+createEnemy();
+
+}
+
+},1000);
+
+function gameLoop(){
+
+if(!running)return;
+
+document.querySelectorAll(".line").forEach(line=>{
+
+let y=parseInt(line.style.top);
+
+y+=speed;
+
+if(y>700)y=-100;
+
+line.style.top=y+"px";
+
+});
+
+document.querySelectorAll(".enemy").forEach(enemy=>{
+
+let y=parseInt(enemy.style.top);
+
+y+=speed+2;
+
+enemy.style.top=y+"px";
+
+if(y>720){
+
+enemy.remove();
+
+score++;
+
+scoreText.innerHTML="Score : "+score;
+
+if(score%10==0)speed++;
+
+}
+
+const p=player.getBoundingClientRect();
+
+const e=enemy.getBoundingClientRect();
+
+if(
+
+p.left<e.right &&
+p.right>e.left &&
+p.top<e.bottom &&
+p.bottom>e.top
+
+){
+
+running=false;
+
+over.style.display="flex";
+
+}
+
+});
+
+requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
